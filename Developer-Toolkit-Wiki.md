@@ -26,6 +26,9 @@ SELECT average(duration) from PageView WHERE appName = 'application'
 
 # Mobile crashes
 SELECT count(*) from MobileCrash where appName = 'application'
+
+# JVM heap utilization
+SELECT average(newrelic.timeslice.value) from Metric where appName = 'application' and metricTimesliceName = 'Memory/Heap/Utilization' timeseries
 ```
 
 #### Infra conditions
