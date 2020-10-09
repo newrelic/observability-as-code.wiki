@@ -11,7 +11,7 @@ In this case, the query looks for custom Insights events within a specific time 
 SELECT message FROM Log WHERE organization = 'Alerting' and repository='ace-terraform-atlantis' and project='eu-production_' and pr=7 SINCE '2020-10-09 15:30:00 UTC' UNTIL '2020-10-09 18:20:58 UTC' LIMIT 1000
 ```
 
-### NRQL alert condition equivalencies
+### NRQL alert condition equivalencies and examples
 
 #### APM conditions
 ```
