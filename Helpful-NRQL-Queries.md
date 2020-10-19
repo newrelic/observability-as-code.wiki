@@ -1,20 +1,17 @@
-- [Helpful NRQL Queries](#helpful-nrql-queries)
-
-
-## Helpful NRQL Queries
+### Logs
 
 #### Query New Relic Logs
 
 In this case, the query looks for custom Insights events within a specific time range. The logs were sent as custom events during Atlantis runs.
 
-```
+```sql
 SELECT message FROM Log WHERE organization = 'Alerting' and repository='ace-terraform-atlantis' and project='eu-production_' and pr=7 SINCE '2020-10-09 15:30:00 UTC' UNTIL '2020-10-09 18:20:58 UTC' LIMIT 1000
 ```
 
 ### NRQL alert condition equivalencies and examples
 
 #### APM conditions
-```
+```sql
 # Response time
 SELECT average(duration) FROM Transaction WHERE appName = 'application'
 
@@ -35,7 +32,7 @@ SELECT average(newrelic.timeslice.value) from Metric where appName = 'applicatio
 ```
 
 #### Infra conditions
-```
+```sql
 # CPU usage
 SELECT average(cpuPercent) FROM SystemSample WHERE host = 'hostname'
 
@@ -53,7 +50,7 @@ SELECT average(db.connections) from PostgresqlDatabaseSample where entityGuid = 
 ```
 
 #### Synthetics conditions
-```
+```sql
 # Synthetics check duration
 SELECT average(duration) FROM SyntheticCheck where monitorName = 'monitor'
 
@@ -62,4 +59,18 @@ SELECT * FROM SyntheticCheck where monitorName = 'monitor' and error IS NOT NULL
 
 # Multi-location synthetics errors
 SELECT uniqueCount(location) FROM SyntheticCheck where monitorName = 'monitor' and error IS NOT NULL timeseries
+```
+
+### Terraform usage by version over the past 24 hours
+<sup>**Note:** This is used in our [Terraform Adoption and Usage](https://staging-one.newrelic.com/launcher/dashboards.launcher?pane=eyJuZXJkbGV0SWQiOiJkYXNoYm9hcmRzLmRhc2hib2FyZCIsImVudGl0eUlkIjoiTVh4V1NWcDhSRUZUU0VKUFFWSkVmRGsxTlRBeiIsImZlYXR1cmVGbGFncyI6eyJOUjEvZGFzaGJvYXJkc19fYWRkX3dpZGdldF9zbGlkZW91dF9lbmFibGVkIjp0cnVlLCJOUjEvZGFzaGJvYXJkc19fZGFzaGNvd19jdWQiOnRydWUsIk5SMS9kYXNoYm9hcmRzX19kYXNoY293X3JlYWQiOnRydWUsIk5SMS9kYXNoYm9hcmRzX19tcV9qc29uX2VkaXRvciI6ZmFsc2UsIk5SMS9kYXNoYm9hcmRzX19wYWdpbmF0ZWRfZGFzaGJvYXJkc19jdWQiOnRydWUsIk5SMS93YW5kYV9pbnNpZ2h0c19fbXVsdGlfcXVlcnkiOnRydWV9LCJpc1RlbXBsYXRlRW1wdHkiOmZhbHNlLCJ1c2VEZWZhdWx0VGltZVJhbmdlIjpmYWxzZX0=&platform[$isFallbackTimeRange]=false) dashboard in the "Version Adoption" widget</sup>
+
+```sql
+FROM Transaction 
+  SELECT uniqueCount(account) as 'Total', 
+    filter(uniqueCount(account), WHERE request.headers.userAgent LIKE '% terraform-provider-newrelic/2.13.%') as '2.13.x', 
+    filter(uniqueCount(account), WHERE request.headers.userAgent LIKE '% terraform-provider-newrelic/2.%') as '2.x', 
+    filter(uniqueCount(account), WHERE request.headers.userAgent LIKE '% terraform-provider-newrelic/1.19.%') as '1.19.x',
+    filter(uniqueCount(account), WHERE request.headers.userAgent NOT LIKE '% terraform-provider-newrelic/1.19.%') as 'older 1.x' WHERE customer_master_account_id != 1 AND appName IN ('RPM API Production', 'RPM API EU Production')  
+    AND request.headers.userAgent LIKE '%terraform-provider-newrelic%' 
+  SINCE 24 hours ago
 ```
