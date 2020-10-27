@@ -18,6 +18,9 @@ SELECT average(duration) FROM Transaction WHERE appName = 'application'
 # Response time (95th percentile)
 SELECT percentile(duration, 95) FROM Transaction WHERE appName = 'application'
 
+# Throughput
+SELECT count(*) FROM Transaction WHERE appName = 'application'
+
 # Error rate (errors per minute)
 SELECT rate(count(*), 1 minute) FROM Transaction WHERE error IS true AND appName = 'application'
 
