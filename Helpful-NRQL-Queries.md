@@ -40,7 +40,7 @@ SELECT average(newrelic.timeslice.value) from Metric where appName = 'applicatio
 SELECT average(cpuPercent) FROM SystemSample WHERE host = 'hostname'
 
 # Free memory
-SELECT average(memoryFreePercent) FROM SystemSample where host = 'chi-prod-entity-store-dgxlhk2.nr-ops.net'
+SELECT average(memoryFreePercent) FROM SystemSample where host = 'hostname'
 
 # RDS CPU usage (requires a configured AWS cloud integration)
 SELECT average(provider.cpuUtilization.Average) from DatastoreSample where dataSourceName = 'RDS' and aws.arn = 'arn:aws:rds:...'
